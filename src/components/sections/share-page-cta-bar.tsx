@@ -24,13 +24,16 @@ export function SharePageCtaBar({
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-4 px-6 py-4">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
           <SharerByline handle={agent.sharer.handle} wallet={agent.sharer.wallet} tone={agent.sharer.avatarTone} />
+          {/* Helper copy is hidden on mobile — the byline + CTA already
+           * communicate the action, and dropping it stops the bar from
+           * cramping when the wallet hash + button compete for width. */}
           <span aria-hidden className="hidden md:inline-block h-3 w-px bg-stroke-soft-200/40" />
-          <div className="text-[11px] text-text-sub-600">{helperCopy}</div>
+          <div className="hidden text-[11px] text-text-sub-600 md:block">{helperCopy}</div>
         </div>
-        <ImportCta slug={agent.slug} unauth={unauth} size="medium" />
+        <ImportCta slug={agent.slug} unauth={unauth} size="medium" className="shrink-0" />
       </div>
     </div>
   );

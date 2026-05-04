@@ -38,13 +38,24 @@ export function SharerByline({
   };
 
   return (
-    <div className={cn('flex items-center gap-2 text-sm text-text-sub-600', className)}>
-      <span>shared by</span>
-      <Avatar.Root size="20" color={toneToColor[tone]} placeholderType="user">
-        <span className="font-mono text-[10px] font-medium">{handle.charAt(0).toUpperCase()}</span>
-      </Avatar.Root>
-      <span className="font-medium text-text-strong-950">{handle}</span>
-      <button
+    <div
+      className={cn(
+        // Mobile: stack "shared by" as a small uppercase label ABOVE the
+        // avatar + handle + wallet row, so the wallet hash never has to
+        // wrap into a second line. sm+: original single-line layout.
+        'flex flex-col gap-1 text-sm text-text-sub-600 sm:flex-row sm:items-center sm:gap-2',
+        className,
+      )}
+    >
+      <span className="text-[10px] uppercase tracking-wider text-text-soft-400 sm:text-sm sm:normal-case sm:tracking-normal sm:text-text-sub-600">
+        shared by
+      </span>
+      <div className="flex min-w-0 items-center gap-2">
+        <Avatar.Root size="20" color={toneToColor[tone]} placeholderType="user">
+          <span className="font-mono text-[10px] font-medium">{handle.charAt(0).toUpperCase()}</span>
+        </Avatar.Root>
+        <span className="font-medium text-text-strong-950">{handle}</span>
+        <button
         type="button"
         onClick={handleCopy}
         title={copied ? 'Copied' : 'Copy wallet address'}
@@ -65,7 +76,8 @@ export function SharerByline({
             aria-hidden="true"
           />
         )}
-      </button>
+        </button>
+      </div>
     </div>
   );
 }

@@ -175,7 +175,7 @@ export function SharePageHero({ agent, className }: { agent: SharedAgent; classN
       <div aria-hidden="true" style={{ height: compact ? COMPENSATOR_HEIGHT : 0 }} />
 
       <header className={cn('relative border-b border-stroke-soft-200/40 pb-8', className)}>
-        <p className="mt-5 pr-9 text-sm leading-relaxed text-text-soft-400">{agent.description}</p>
+        <ExpandableDescription text={agent.description} />
         <TrustStrip
           clones={agent.clones}
           lastSuccessfulRun={agent.lastSuccessfulRun}
@@ -188,5 +188,47 @@ export function SharePageHero({ agent, className }: { agent: SharedAgent; classN
           data-attribute is what <ScrollGuard /> looks up to size itself. */}
       <div ref={sentinelRef} aria-hidden="true" data-compact-sentinel className="h-0 w-full" />
     </>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────
+ * EXPANDABLE DESCRIPTION
+ *
+ * Truncates to the first 50 words on initial render. "more" reveals the
+ * full text; "less" collapses back. Both inline at the end of the prose
+ * so the user's reading position stays anchored.
+ * ───────────────────────────────────────────────────────── */
+const DESCRIPTION_WORD_LIMIT = 50;
+
+function ExpandableDescription({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const words = text.split(/\s+/);
+  const isLong = words.length > DESCRIPTION_WORD_LIMIT;
+  const shown = !isLong || expanded ? text : words.slice(0, DESCRIPTION_WORD_LIMIT).join(' ');
+
+  const toggleClass =
+    'rounded-sm font-medium text-text-sub-600 underline-offset-2 transition-colors hover:text-text-strong-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-base/40';
+
+  return (
+    <p className="mt-5 pr-9 text-sm leading-relaxed text-text-soft-400">
+      {shown}
+      {isLong ? (
+        !expanded ? (
+          <>
+            {'… '}
+            <button type="button" onClick={() => setExpanded(true)} className={toggleClass}>
+              more
+            </button>
+          </>
+        ) : (
+          <>
+            {' '}
+            <button type="button" onClick={() => setExpanded(false)} className={toggleClass}>
+              less
+            </button>
+          </>
+        )
+      ) : null}
+    </p>
   );
 }
