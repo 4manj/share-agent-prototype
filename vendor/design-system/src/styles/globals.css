@@ -1,0 +1,4 @@
+@import '@suzi/config/tailwind/base.css';
+@import '../tokens/design-tokens.css';
+@import 'tailwindcss';
+@import 'tw-animate-css';

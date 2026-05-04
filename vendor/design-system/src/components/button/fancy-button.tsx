@@ -1,0 +1,141 @@
+// AlignUI FancyButton v0.0.0
+
+import { Slot } from '@radix-ui/react-slot';
+import * as React from 'react';
+
+import type { HapticType } from '../../providers/haptic-provider';
+import { useHapticHandler } from '../../providers/haptic-provider';
+import { PolymorphicComponentProps } from '../../utils/polymorphic';
+import { recursiveCloneChildren } from '../../utils/recursive-clone-children';
+import { tv, type VariantProps } from '../../utils/tv';
+
+const FANCY_BUTTON_ROOT_NAME = 'FancyButtonRoot';
+const FANCY_BUTTON_ICON_NAME = 'FancyButtonIcon';
+
+export const fancyButtonVariants = tv({
+  compoundVariants: [
+    {
+      class: {
+        root: [
+          // before
+          'before:pointer-events-none before:absolute before:inset-0 before:z-10 before:rounded-[inherit]',
+          'before:bg-gradient-to-b before:p-px',
+          'before:from-static-white/[.12] before:to-transparent',
+          // before mask
+          'before:[mask-clip:content-box,border-box] before:[mask-composite:exclude] before:[mask-image:linear-gradient(#fff_0_0),linear-gradient(#fff_0_0)]',
+          // after
+          'after:absolute after:inset-0 after:rounded-[inherit] after:bg-gradient-to-b after:from-static-white after:to-transparent',
+          'after:pointer-events-none after:opacity-[.16] after:transition after:duration-200 after:ease-out',
+          // hover
+          'hover:after:opacity-[.24]',
+        ],
+      },
+      variant: ['neutral', 'primary', 'destructive'],
+    },
+  ],
+  defaultVariants: {
+    size: 'medium',
+    variant: 'neutral',
+  },
+  slots: {
+    icon: 'relative z-10 size-5 shrink-0',
+    root: [
+      // base
+      'group relative inline-flex cursor-pointer items-center justify-center whitespace-nowrap text-label-sm outline-none',
+      'transition duration-200 ease-out',
+      // focus
+      'focus:outline-none',
+      // disabled
+      'disabled:pointer-events-none disabled:text-text-disabled-300',
+      'disabled:bg-bg-weak-50 disabled:bg-none disabled:shadow-none disabled:before:hidden disabled:after:hidden',
+    ],
+  },
+  variants: {
+    size: {
+      medium: {
+        icon: '-mx-1',
+        root: 'h-10 gap-3 rounded-10 px-3.5',
+      },
+      small: {
+        icon: '-mx-1',
+        root: 'h-9 gap-3 rounded-lg px-3',
+      },
+      xsmall: {
+        icon: '-mx-1',
+        root: 'h-8 gap-3 rounded-lg px-2.5',
+      },
+    },
+    variant: {
+      basic: {
+        root: [
+          // base
+          'bg-bg-white-0 text-text-sub-600 shadow-fancy-buttons-stroke',
+          // hover
+          'hover:bg-bg-weak-50 hover:text-text-strong-950 hover:shadow-none',
+        ],
+      },
+      destructive: {
+        root: 'bg-error-base text-static-white shadow-fancy-buttons-error',
+      },
+      neutral: {
+        root: 'bg-bg-strong-950 text-text-white-0 shadow-fancy-buttons-neutral',
+      },
+      primary: {
+        root: 'bg-primary-base text-static-white shadow-fancy-buttons-primary',
+      },
+    },
+  },
+});
+
+type FancyButtonSharedProps = VariantProps<typeof fancyButtonVariants>;
+
+type FancyButtonProps = VariantProps<typeof fancyButtonVariants> &
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    asChild?: boolean;
+    haptic?: HapticType;
+  };
+
+const FancyButtonRoot = React.forwardRef<HTMLButtonElement, FancyButtonProps>(
+  ({ asChild, children, variant, size, haptic, className, onClick, ...rest }, forwardedRef) => {
+    const uniqueId = React.useId();
+    const Component = asChild ? Slot : 'button';
+    const { root } = fancyButtonVariants({ size, variant });
+    const handleClick = useHapticHandler(haptic, onClick);
+
+    const sharedProps: FancyButtonSharedProps = {
+      size,
+      variant,
+    };
+
+    const extendedChildren = recursiveCloneChildren(
+      children as React.ReactElement[],
+      sharedProps,
+      [FANCY_BUTTON_ICON_NAME],
+      uniqueId,
+      asChild,
+    );
+
+    return (
+      <Component ref={forwardedRef} className={root({ class: className })} onClick={handleClick} {...rest}>
+        {extendedChildren}
+      </Component>
+    );
+  },
+);
+FancyButtonRoot.displayName = FANCY_BUTTON_ROOT_NAME;
+
+function FancyButtonIcon<T extends React.ElementType>({
+  className,
+  variant,
+  size,
+  as,
+  ...rest
+}: PolymorphicComponentProps<T, FancyButtonSharedProps>) {
+  const Component = as || 'div';
+  const { icon } = fancyButtonVariants({ size, variant });
+
+  return <Component className={icon({ class: className })} {...rest} />;
+}
+FancyButtonIcon.displayName = FANCY_BUTTON_ICON_NAME;
+
+export { FancyButtonIcon as Icon, FancyButtonRoot as Root };
